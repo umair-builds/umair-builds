@@ -1,0 +1,24 @@
+<a href="https://github.com/umair-builds?tab=repositories"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/hero-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/hero.svg" width="842" alt="Umair Sajid, software engineer in Lahore, Pakistan. I build AI apps and web apps."></picture></a>
+
+## Activity
+
+<picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/activity-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/activity.svg" width="842" alt="My GitHub contributions over the last year, as weekly bars above a daily calendar."></picture>
+
+## Projects
+
+<a href="https://github.com/umair-builds/QuiteCareAI-FYP"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/quietcare-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/quietcare.svg" width="842" alt="QuietCare AI. An AI chatbot that gives deaf people emotional support. You sign to your webcam, and the app reads your signs and the emotion on your face. Then a 3D avatar replies in sign language."></picture></a>
+
+QuietCare AI was my final year project, built by a team of four. **[Open the live app](https://quite-care-ai-fyp.vercel.app)** or [read the code](https://github.com/umair-builds/QuiteCareAI-FYP).
+
+<a href="https://github.com/umair-builds/SafarAI"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/safarai-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/safarai.svg" width="419" alt="SafarAI. A chat assistant for bus trips in Pakistan. You ask about a route, and it finds the fare, distance and time in a database, so it does not guess."></picture></a> <a href="https://github.com/umair-builds/Machine-Translation-on-Pakistani-Drama-Scripts"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/drama-translation-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/drama-translation.svg" width="419" alt="English to Urdu translation. A model that translates English into Urdu. It learned from Pakistani drama subtitles and scores 58.92 BLEU on 500 test examples."></picture></a>
+<a href="https://github.com/umair-builds/Py2CPP_Turbo"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/py2cpp-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/py2cpp.svg" width="419" alt="Py2CPP Turbo. You paste Python code, and an LLM rewrites it as fast C++. The app runs both versions and shows the times side by side."></picture></a> <a href="https://github.com/umair-builds/LLM-Engineering_BrochurAI"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/brochurai-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/brochurai.svg" width="419" alt="BrochurAI. You give it a company website. It reads the site, picks the useful pages and writes a short brochure about the company."></picture></a>
+
+## Tech stack
+
+<picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/stack-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/stack.svg" width="842" alt="Tech stack. Code: JavaScript, TypeScript, Python, C++, C#, Git. Frontend: React, Next.js, Redux, Tailwind, Gradio, Vercel. Backend: Ruby on Rails, Node.js, Express, FastAPI, Flask, MongoDB. AI: PyTorch, TensorFlow, MediaPipe, Hugging Face, Ollama, Jupyter."></picture>
+
+## Connect
+
+<a href="https://www.linkedin.com/in/umairtech/"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/linkedin-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/linkedin.svg" width="419" alt="LinkedIn: linkedin.com/in/umairtech"></picture></a> <a href="mailto:contact.umairsajid@gmail.com"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/email-phone.svg"><img src="https://raw.githubusercontent.com/umair-builds/umair-builds/main/assets/email.svg" width="419" alt="Email: contact.umairsajid@gmail.com"></picture></a>
+
+Have a question about a project? Email me at [contact.umairsajid@gmail.com](mailto:contact.umairsajid@gmail.com).
