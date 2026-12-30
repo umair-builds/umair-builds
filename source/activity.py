@@ -1,14 +1,15 @@
 from datetime import date
 
-from drawing import GREEN, GRID_LINE, LEVELS, PANEL_LINE, PHONE, SOFT, TEXT, WIDE, figure, panel, text
+from drawing import GREEN, LEVELS, PANEL_LINE, PHONE, SOFT, TEXT, WIDE, figure, panel, text
 
 STYLE = '''
-.bar { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.week { animation: appear 0.4s ease-out both; }
-@keyframes grow { from { transform: scaleY(0); } }
+.column, .row { transform-box: fill-box; animation: 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.column { transform-origin: 50% 100%; animation-name: grow-up; }
+.row { transform-origin: 0 50%; animation-name: grow-right; }
+@keyframes grow-up { from { transform: scaleY(0); } }
+@keyframes grow-right { from { transform: scaleX(0); } }
 '''
-AXIS_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500]
-HEADROOM = 1.07
+WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 
 def longest_streak(days):
@@ -34,86 +35,55 @@ def total(days):
     return sum(day['count'] for day in days)
 
 
-def weeks_of(days):
-    first_weekday = date.fromisoformat(days[0]['date']).isoweekday() % 7
-    padded = [None] * first_weekday + days
-    return [padded[start:start + 7] for start in range(0, len(padded), 7)]
+def month_totals(days):
+    totals = {}
+    for day in days:
+        month = day['date'][:7]
+        totals[month] = totals.get(month, 0) + day['count']
+    return [(f"{date.fromisoformat(f'{month}-01'):%b}", count) for month, count in totals.items()]
 
 
-def week_total(week):
-    return sum(day['count'] for day in week if day)
+def weekday_totals(days):
+    counts = [0] * 7
+    for day in days:
+        counts[date.fromisoformat(day['date']).weekday()] += day['count']
+    return list(zip(WEEKDAYS, counts))
 
 
-def busiest_week(weeks):
-    return max(1, *(week_total(week) for week in weeks))
+def busiest(totals):
+    return max(1, *(count for _, count in totals))
 
 
-def axis_ticks(busiest):
-    step = max((step for step in AXIS_STEPS if step * 2 <= busiest), default=1)
-    return range(0, busiest + 1, step)
+def month_column(name, count, center, y, width, height, is_busiest, delay_seconds):
+    label = text(name, center, y + 23, 12, SOFT, anchor='middle')
+    if not count:
+        return label
+    left, radius = center - width / 2, 3
+    outline = f'M{left:.1f} {y}v{-(height - radius):.1f}q0 {-radius} {radius} {-radius}h{width - 2 * radius}q{radius} 0 {radius} {radius}v{height - radius:.1f}z'
+    column = f'<path class="column" style="animation-delay:{delay_seconds:.2f}s" fill="{GREEN if is_busiest else LEVELS[3]}" d="{outline}"/>'
+    return label + column + text(str(count), center, y - height - 7, 12, TEXT if is_busiest else SOFT, 600 if is_busiest else 400, 'middle')
 
 
-def axis(weeks, x, y, pitch, height):
-    busiest, width = busiest_week(weeks), len(weeks) * pitch - 3
-    lines = []
-    for tick in axis_ticks(busiest):
-        line_y = round(y - tick / (busiest * HEADROOM) * height) + 0.5
-        lines.append(f'<path d="M{x} {line_y}h{width:.1f}" stroke="{PANEL_LINE if tick == 0 else GRID_LINE}"/>')
-        lines.append(text(str(tick), x - 10, line_y + 4, 11, SOFT, anchor='end'))
-    return ''.join(lines)
+def month_chart(days, x, y, width, height, column_width):
+    totals = month_totals(days)
+    most, pitch = busiest(totals), width / len(totals)
+    columns = ''.join(
+        month_column(name, count, x + (index + 0.5) * pitch, y, column_width, max(4, count / most * height), count == most, 0.2 + index * 0.04)
+        for index, (name, count) in enumerate(totals)
+    )
+    return text('By month', x, y - height - 28, 13, TEXT, 600) + f'<path d="M{x} {y + 0.5}h{width}" stroke="{PANEL_LINE}"/>' + columns
 
 
-def bar(x, y, width, height, color, delay_seconds):
-    radius = min(3, width / 2, height)
-    outline = f'M{x:.1f} {y}v{-(height - radius):.1f}q0 {-radius} {radius} {-radius}h{width - 2 * radius:.1f}q{radius} 0 {radius} {radius}v{height - radius:.1f}z'
-    return f'<path class="bar" style="animation-delay:{delay_seconds:.2f}s" fill="{color}" d="{outline}"/>'
-
-
-def weekly_bars(weeks, x, y, pitch, height, gap):
-    busiest = busiest_week(weeks)
-    bars = []
-    for index, week in enumerate(weeks):
-        count = week_total(week)
-        if not count:
-            continue
-        bar_height = count / (busiest * HEADROOM) * height
-        left = x + index * pitch
-        bars.append(bar(left, y, pitch - gap, bar_height, GREEN if count == busiest else LEVELS[3], 0.2 + index * 0.012))
-        if count == busiest:
-            bars.append(text(str(count), left + (pitch - gap) / 2, y - bar_height - 7, 12, TEXT, 600, 'middle'))
-    return ''.join(bars)
-
-
-def calendar(weeks, x, y, pitch, gap):
-    size = pitch - gap
-    columns = []
-    for index, week in enumerate(weeks):
-        squares = ''.join(
-            f'<rect x="{x + index * pitch:.1f}" y="{y + weekday * pitch:.1f}" width="{size:.1f}" height="{size:.1f}" rx="{size / 5:.1f}" fill="{LEVELS[day["level"]]}"/>'
-            for weekday, day in enumerate(week) if day
-        )
-        columns.append(f'<g class="week" style="animation-delay:{0.2 + index * 0.012:.2f}s">{squares}</g>')
-    return ''.join(columns)
-
-
-def month_names(weeks, x, y, pitch, size, every=1):
-    names = []
-    for index, week in enumerate(weeks[:-1]):
-        first = next((date.fromisoformat(day['date']) for day in week if day and day['date'].endswith('-01')), None)
-        if first and (first.month - 1) % every == 0:
-            names.append(text(f'{first:%b}', x + index * pitch, y, size, SOFT))
-    return ''.join(names)
-
-
-def weekday_names(x, y, pitch):
-    return ''.join(text(name, x, y + weekday * pitch + pitch * 0.72, 11, SOFT, anchor='end') for weekday, name in ((1, 'Mon'), (3, 'Wed'), (5, 'Fri')))
-
-
-def level_key(right, y, size=11):
-    pitch = size + 3
-    left = right - 34 - 5 * pitch
-    squares = ''.join(f'<rect x="{left + index * pitch}" y="{y - size + 1}" width="{size}" height="{size}" rx="2" fill="{color}"/>' for index, color in enumerate(LEVELS))
-    return text('Less', left - 8, y, 12, SOFT, anchor='end') + squares + text('More', right, y, 12, SOFT, anchor='end')
+def weekday_chart(days, x, y, width, line_height):
+    totals = weekday_totals(days)
+    most = busiest(totals)
+    rows = [text('By day of the week', x, y, 13, TEXT, 600)]
+    for index, (name, count) in enumerate(totals):
+        is_busiest, row_y, bar_width = count == most, y + 28 + index * line_height, max(4, count / most * width)
+        rows.append(text(name, x, row_y, 12, SOFT) + text(str(count), x + 48 + bar_width, row_y, 12, TEXT if is_busiest else SOFT, 600 if is_busiest else 400))
+        if count:
+            rows.append(f'<path class="row" style="animation-delay:{0.3 + index * 0.06:.2f}s" fill="{GREEN if is_busiest else LEVELS[3]}" d="M{x + 38} {row_y - 10}h{bar_width - 3:.1f}q3 0 3 3v6q0 3 -3 3H{x + 38}z"/>')
+    return ''.join(rows)
 
 
 def activity_label(days):
@@ -122,23 +92,17 @@ def activity_label(days):
 
 
 def draw_activity(days):
-    weeks, x, pitch, gap = weeks_of(days), 62, 14.2, 3
     body = text(f'{total(days):,}', 29, 66, 44, TEXT, 700) + text('contributions in the last year', 30, 92, 15, SOFT)
     for index, (value, name) in enumerate(highlights(days)):
         left = 448 + index * 128
         body += f'<path d="M{left - 20} 38v54" stroke="{PANEL_LINE}"/>' + figure(value, name, left, 64, 22)
-    body += text('Per week', 30, 134, 13, TEXT, 600) + axis(weeks, x, 262, pitch, 112) + weekly_bars(weeks, x, 262, pitch, 112, gap)
-    body += month_names(weeks, x, 284, pitch, 12) + weekday_names(x - 10, 298, pitch) + calendar(weeks, x, 298, pitch, gap)
-    body += text('Each square is one day', x, 424, 12, SOFT) + level_key(812, 424)
-    return panel(WIDE, 446, body, STYLE, activity_label(days))
+    body += month_chart(days, 30, 274, 490, 110, 24) + f'<path d="M548 122v176" stroke="{PANEL_LINE}"/>' + weekday_chart(days, 576, 136, 170, 22)
+    return panel(WIDE, 322, body, STYLE, activity_label(days))
 
 
 def draw_activity_phone(days):
-    weeks, x, pitch, gap = weeks_of(days), 36, 6.35, 1.2
     body = text(f'{total(days):,}', 19, 60, 44, TEXT, 700) + text('contributions in the last year', 20, 86, 16, SOFT)
     for index, (value, name) in enumerate(highlights(days)):
         body += figure(value, name, 20 + index * 122, 132, 22, 14)
-    body += text('Per week', 20, 190, 14, TEXT, 600) + axis(weeks, x, 306, pitch, 100) + weekly_bars(weeks, x, 306, pitch, 100, gap)
-    body += month_names(weeks, x, 327, pitch, 13, 2) + calendar(weeks, x, 340, pitch, gap)
-    body += text('Each square is one day', 20, 412, 13, SOFT) + level_key(372, 412)
-    return panel(PHONE, 434, body, STYLE, activity_label(days))
+    body += month_chart(days, 20, 330, 350, 110, 18) + weekday_chart(days, 20, 392, 270, 24)
+    return panel(PHONE, 586, body, STYLE, activity_label(days))

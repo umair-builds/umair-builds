@@ -5,14 +5,13 @@ from urllib.request import Request, urlopen
 
 LOGIN = 'umair-builds'
 ACTIVITY_FILE = Path(__file__).parent / 'activity.json'
-LEVELS = {'NONE': 0, 'FIRST_QUARTILE': 1, 'SECOND_QUARTILE': 2, 'THIRD_QUARTILE': 3, 'FOURTH_QUARTILE': 4}
 QUERY = '''
 query($login: String!) {
   user(login: $login) {
     repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
     contributionsCollection {
       contributionCalendar {
-        weeks { contributionDays { date contributionCount contributionLevel } }
+        weeks { contributionDays { date contributionCount } }
       }
     }
   }
@@ -32,10 +31,7 @@ def ask_github():
 
 def read_days(user):
     weeks = user['contributionsCollection']['contributionCalendar']['weeks']
-    return [
-        {'date': day['date'], 'count': day['contributionCount'], 'level': LEVELS[day['contributionLevel']]}
-        for week in weeks for day in week['contributionDays']
-    ]
+    return [{'date': day['date'], 'count': day['contributionCount']} for week in weeks for day in week['contributionDays']]
 
 
 def main():

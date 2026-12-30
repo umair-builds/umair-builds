@@ -2,11 +2,9 @@ from html import escape
 
 GROUND = '#0d1117'
 PANEL_LINE = '#30363d'
-GRID_LINE = '#21262d'
 TEXT = '#e6edf3'
 SOFT = '#9198a1'
 WIDE = 842
-HALF = 419
 PHONE = 390
 LEVELS = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
 GREEN = LEVELS[4]
